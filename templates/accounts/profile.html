@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% load form_tags %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-6 rounded shadow">
+    <h2 class="text-2xl font-bold mb-4 text-center">My Profile</h2>
+
+    {% if request.user.profile.avatar %}
+        <img src="{{ request.user.profile.avatar.url }}"
+             class="w-32 h-32 rounded-full mx-auto mb-4">
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label class="block mb-2 text-sm font-medium">Email</label>
+        {{ user_form.email }}
+
+        <label class="block mt-4 mb-2 text-sm font-medium">Avatar</label>
+        {{ profile_form.avatar }}
+
+        <button
+            class="w-full mt-6 bg-blue-600 text-white py-2 rounded">
+            Save Changes
+        </button>
+    </form>
+</div>
+{% endblock %}

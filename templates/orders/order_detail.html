@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">
+    Order #{{ order.id }}
+</h1>
+
+<ul class="mb-4">
+    {% for item in order.items.all %}
+        <li class="flex justify-between border-b py-2">
+            <span>{{ item.product.title }} (x{{ item.quantity }})</span>
+            <span>{{ item.get_cost }} $</span>
+        </li>
+    {% endfor %}
+</ul>
+
+<p class="font-bold">
+    Total: {{ order.get_total_price }} $
+</p>
+
+<a href="{% url 'orders:user_orders' %}"
+   class="inline-block mt-4 text-blue-600">
+    ← Back to orders
+</a>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django E-Commerce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 flex flex-col min-h-screen">
+
+<!-- NAVBAR -->
+<nav class="bg-white dark:bg-gray-800 shadow">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+
+            <!-- Logo -->
+            <a href="/" class="text-xl font-bold">Django Shop</a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-6">
+
+                <!-- Products -->
+                <div class="relative group">
+                    <button class="font-semibold">Products</button>
+                    <div class="absolute hidden group-hover:block bg-white dark:bg-gray-800 shadow-lg mt-2 rounded w-48 z-50">
+                        {% for category in categories %}
+                        <a href="{% url 'products:category' category.slug %}"
+                           class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            {{ category.title }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Cart -->
+                <a href="{% url 'cart:detail' %}" class="relative">
+                    Cart
+                    {% if request.session.cart %}
+                    <span class="absolute -top-2 -right-3 bg-red-500 text-white text-xs px-2 rounded-full">
+                        {{ request.session.cart|length }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                <!-- Auth -->
+                {% if request.user.is_authenticated %}
+                <div class="relative">
+                    <button id="userBtn" class="font-semibold">
+                        {{ request.user.username }}
+                    </button>
+                    <div id="userMenu" class="hidden absolute right-0 mt-2 bg-white dark:bg-gray-800 shadow rounded w-40">
+                        <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">Profile</a>
+                        <a href="{% url 'orders:user_orders' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">Orders</a>
+                        <a href="{% url 'accounts:logout' %}" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">Logout</a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'accounts:login' %}">Login</a>
+                <a href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Button -->
+            <button id="mobileBtn" class="md:hidden">
+                ☰
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-gray-800 px-4 pb-4 space-y-2">
+
+        <details>
+            <summary class="cursor-pointer font-semibold">Products</summary>
+            {% for category in categories %}
+            <a href="{% url 'products:category' category.slug %}" class="block pl-4 py-1">
+                {{ category.title }}
+            </a>
+            {% endfor %}
+        </details>
+
+        <a href="{% url 'cart:detail' %}" class="block">Cart</a>
+
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}" class="block">Profile</a>
+            <a href="{% url 'orders:user_orders' %}" class="block">Orders</a>
+            <a href="{% url 'accounts:logout' %}" class="block">Logout</a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="block">Login</a>
+            <a href="{% url 'accounts:register' %}" class="block">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- CONTENT -->
+<main class="flex-1 max-w-7xl mx-auto p-4">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-gray-200 dark:bg-gray-800 text-center py-4 text-sm">
+    © 2025 Django Shop
+</footer>
+
+<script>
+    const mobileBtn = document.getElementById('mobileBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const userBtn = document.getElementById('userBtn');
+    const userMenu = document.getElementById('userMenu');
+
+    if (mobileBtn) {
+        mobileBtn.onclick = () => mobileMenu.classList.toggle('hidden');
+    }
+    if (userBtn) {
+        userBtn.onclick = () => userMenu.classList.toggle('hidden');
+    }
+</script>
+
+</body>
+</html>
